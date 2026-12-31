@@ -7,6 +7,7 @@ import { CrackResultView } from './components/CrackResultView';
 import { MatrixBackground } from './components/MatrixBackground';
 import { MonitorView } from './components/MonitorView';
 import { OfflineIndicator } from './components/PWAInstallButton';
+import { PermissionsOnboardingModal } from './components/PermissionsOnboardingModal';
 import { ScannerView } from './components/ScannerView';
 import { SettingsSheet } from './components/SettingsSheet';
 import { DetailTopBar, MainTopBar } from './components/TopBar';
@@ -155,12 +156,50 @@ export default function App() {
 
   const {
     permissions,
+    ready: permissionsReady,
     requesting: requestingPermissions,
     requestLocation,
     requestNotifications,
     requestStorage,
+    requestNativeWifi,
     requestAll: requestAllPermissions,
   } = usePermissions(handlePermissionEvent);
+
+  const [permModalOpen, setPermModalOpen] = useState(false);
+  const [permModalReason, setPermModalReason] = useState<'first-open' | 'post-login'>(
+    'first-open'
+  );
+
+  const hasPromptablePermissions =
+    permissions.location === 'prompt' ||
+    permissions.notifications === 'prompt' ||
+    permissions.storage === 'prompt' ||
+    permissions.nearbyWifiDevices === 'prompt' ||
+    permissions.accessWifiState === 'prompt';
+
+  // Auto-open permissions prompt on first app launch and first time a user logs in
+  useEffect(() => {
+    if (!authReady || !permissionsReady || !hasPromptablePermissions) return;
+
+    if (user?.uid) {
+      const userKey = `hacknet_perm_prompted_user_${user.uid}`;
+      if (safeGet(userKey, '') !== '1') {
+        safeSet(userKey, '1');
+        safeSet('hacknet_perm_prompted_first_open', '1');
+        setPermModalReason('post-login');
+        setPermModalOpen(true);
+        appendLog('Permissions prompt opened after sign-in', 'primary', false);
+      }
+      return;
+    }
+
+    if (safeGet('hacknet_perm_prompted_first_open', '') !== '1') {
+      safeSet('hacknet_perm_prompted_first_open', '1');
+      setPermModalReason('first-open');
+      setPermModalOpen(true);
+      appendLog('First-launch permissions prompt opened', 'primary', false);
+    }
+  }, [authReady, permissionsReady, hasPromptablePermissions, user?.uid, appendLog]);
 
   // Auth Readiness Gate & one-time Firestore hydration on sign-in
   useEffect(() => {
@@ -558,6 +597,7 @@ export default function App() {
               }))
             }
             onQueueInMonitor={() => setView('monitor')}
+            onLogEvent={(msg, tone) => appendLog(msg, tone, true)}
           />
         )}
 
@@ -584,12 +624,27 @@ export default function App() {
           onRequestLocation={() => void requestLocation()}
           onRequestNotifications={() => void requestNotifications()}
           onRequestStorage={() => void requestStorage()}
+          onRequestNativeWifi={() => void requestNativeWifi()}
           onRequestAllPermissions={() => void requestAllPermissions()}
           onSignIn={() => void handleSignIn()}
           onSignOut={() => void handleSignOut()}
           onCheckHealth={() => void checkServerHealth()}
           onClose={() => setSettingsOpen(false)}
           onSave={(next) => void handleSaveSettings(next)}
+        />
+
+        <PermissionsOnboardingModal
+          open={permModalOpen && !settingsOpen}
+          reason={permModalReason}
+          userName={user?.displayName || user?.email || null}
+          permissions={permissions}
+          requesting={requestingPermissions}
+          onRequestLocation={() => void requestLocation()}
+          onRequestNotifications={() => void requestNotifications()}
+          onRequestStorage={() => void requestStorage()}
+          onRequestNativeWifi={() => void requestNativeWifi()}
+          onAllowAll={() => void requestAllPermissions()}
+          onClose={() => setPermModalOpen(false)}
         />
       </div>
     </div>

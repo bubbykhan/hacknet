@@ -1,7 +1,8 @@
 import { Sparkles, Trash2 } from 'lucide-react';
 import { FormEvent, useState } from 'react';
 import { SavedAuditProfile } from '../services/firestoreSync';
-import { WordlistState } from '../types/hacknet';
+import { LogTone, WordlistState } from '../types/hacknet';
+import { QwenInferenceCard } from './QwenInferenceCard';
 
 interface AIEngineViewProps {
   wordlist: WordlistState;
@@ -16,6 +17,7 @@ interface AIEngineViewProps {
   onDeleteProfile: (id: string) => void;
   onSelectProfile: (profile: SavedAuditProfile) => void;
   onQueueInMonitor: () => void;
+  onLogEvent?: (message: string, tone: LogTone) => void;
 }
 
 export function AIEngineView({
@@ -27,6 +29,7 @@ export function AIEngineView({
   onDeleteProfile,
   onSelectProfile,
   onQueueInMonitor,
+  onLogEvent,
 }: AIEngineViewProps) {
   const [company, setCompany] = useState(wordlist.company);
   const [industry, setIndustry] = useState<WordlistState['industry']>(wordlist.industry);
@@ -43,6 +46,8 @@ export function AIEngineView({
 
   return (
     <main className="relative z-10 flex-1 px-page-margin pt-gutter-md pb-24 flex flex-col gap-gutter-sm">
+      <QwenInferenceCard onLogEvent={onLogEvent} />
+
       {/* Target Context Form */}
       <section
         className="bg-dark-surface-container-lowest border border-dark-outline-variant rounded-[10px] p-gutter-md flex flex-col gap-gutter-md"

@@ -18,6 +18,7 @@ interface SettingsSheetProps {
   onRequestLocation: () => void;
   onRequestNotifications: () => void;
   onRequestStorage: () => void;
+  onRequestNativeWifi: () => void;
   onRequestAllPermissions: () => void;
   onSignIn: () => void;
   onSignOut: () => void;
@@ -38,6 +39,7 @@ export function SettingsSheet({
   onRequestLocation,
   onRequestNotifications,
   onRequestStorage,
+  onRequestNativeWifi,
   onRequestAllPermissions,
   onSignIn,
   onSignOut,
@@ -198,6 +200,7 @@ export function SettingsSheet({
           onRequestLocation={onRequestLocation}
           onRequestNotifications={onRequestNotifications}
           onRequestStorage={onRequestStorage}
+          onRequestNativeWifi={onRequestNativeWifi}
           onRequestAll={onRequestAllPermissions}
         />
 

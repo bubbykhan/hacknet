@@ -1,0 +1,13 @@
+{
+  "appId": "com.zubairkhan.hacknet",
+  "appName": "HACKNET",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#101414"
+  }
+}

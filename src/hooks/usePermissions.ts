@@ -1,28 +1,58 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  detectRuntimePlatform,
+  getAndroidBridge,
+  RuntimePlatform,
+} from '../utils/androidBridge';
 
-export type PermState = 'granted' | 'prompt' | 'denied' | 'unsupported';
+export type PermState =
+  | 'granted'
+  | 'prompt'
+  | 'denied'
+  | 'unsupported'
+  | 'native-required';
 
 export interface PermissionsSnapshot {
+  runtime: RuntimePlatform;
   location: PermState;
   notifications: PermState;
   storage: PermState;
+  nearbyWifiDevices: PermState;
+  accessWifiState: PermState;
   locationCoords: { lat: number; lng: number } | null;
   lastError: string | null;
 }
 
 export function usePermissions(
-  onEvent?: (message: string, tone: 'primary' | 'success' | 'secondary' | 'error' | 'muted') => void
+  onEvent?: (
+    message: string,
+    tone: 'primary' | 'success' | 'secondary' | 'error' | 'muted'
+  ) => void
 ) {
-  const [snapshot, setSnapshot] = useState<PermissionsSnapshot>({
-    location: 'prompt',
-    notifications: 'prompt',
-    storage: 'prompt',
-    locationCoords: null,
-    lastError: null,
+  const [snapshot, setSnapshot] = useState<PermissionsSnapshot>(() => {
+    const runtime = detectRuntimePlatform();
+    const hasBridge = runtime === 'android-native';
+    return {
+      runtime,
+      location: 'prompt',
+      notifications: 'prompt',
+      storage: 'prompt',
+      nearbyWifiDevices: hasBridge ? 'prompt' : 'native-required',
+      accessWifiState: hasBridge ? 'prompt' : 'native-required',
+      locationCoords: null,
+      lastError: null,
+    };
   });
+  const [ready, setReady] = useState(false);
   const [requesting, setRequesting] = useState(false);
 
+  const snapshotRef = useRef<PermissionsSnapshot>(snapshot);
+  snapshotRef.current = snapshot;
+
   const refresh = useCallback(async () => {
+    const runtime = detectRuntimePlatform();
+    const bridge = getAndroidBridge();
+
     let location: PermState =
       typeof navigator !== 'undefined' && 'geolocation' in navigator
         ? 'prompt'
@@ -56,12 +86,35 @@ export function usePermissions(
       }
     }
 
+    let nearbyWifiDevices: PermState = 'native-required';
+    let accessWifiState: PermState = 'native-required';
+
+    if (bridge) {
+      if (bridge.checkWifiPermissions) {
+        try {
+          const result = await bridge.checkWifiPermissions();
+          nearbyWifiDevices = result.nearbyWifiDevices ? 'granted' : 'prompt';
+          accessWifiState = result.accessWifiState ? 'granted' : 'prompt';
+        } catch {
+          nearbyWifiDevices = 'prompt';
+          accessWifiState = 'prompt';
+        }
+      } else {
+        nearbyWifiDevices = 'prompt';
+        accessWifiState = 'prompt';
+      }
+    }
+
     setSnapshot((prev) => ({
       ...prev,
+      runtime,
       location,
       notifications,
       storage,
+      nearbyWifiDevices,
+      accessWifiState,
     }));
+    setReady(true);
   }, []);
 
   useEffect(() => {
@@ -92,7 +145,8 @@ export function usePermissions(
           resolve('granted');
         },
         (err) => {
-          const nextState: PermState = err.code === err.PERMISSION_DENIED ? 'denied' : 'prompt';
+          const nextState: PermState =
+            err.code === err.PERMISSION_DENIED ? 'denied' : 'prompt';
           setSnapshot((prev) => ({
             ...prev,
             location: nextState,
@@ -150,40 +204,80 @@ export function usePermissions(
     }
   }, [onEvent]);
 
+  const requestNativeWifi = useCallback(async (): Promise<void> => {
+    const bridge = getAndroidBridge();
+    if (!bridge || !bridge.requestWifiPermissions) {
+      setSnapshot((prev) => ({
+        ...prev,
+        nearbyWifiDevices: 'native-required',
+        accessWifiState: 'native-required',
+      }));
+      onEvent?.(
+        'NEARBY_WIFI_DEVICES / ACCESS_WIFI_STATE require a native Android wrapper (blocked by browser/PWA)',
+        'secondary'
+      );
+      return;
+    }
+
+    try {
+      const result = await bridge.requestWifiPermissions();
+      const nearbyState: PermState = result.nearbyWifiDevices ? 'granted' : 'denied';
+      const wifiState: PermState = result.accessWifiState ? 'granted' : 'denied';
+      setSnapshot((prev) => ({
+        ...prev,
+        nearbyWifiDevices: nearbyState,
+        accessWifiState: wifiState,
+        ...(typeof result.fineLocation === 'boolean'
+          ? { location: result.fineLocation ? 'granted' : prev.location }
+          : {}),
+      }));
+      onEvent?.(
+        `Android Wi-Fi permissions: NEARBY=${nearbyState}, STATE=${wifiState}`,
+        result.nearbyWifiDevices && result.accessWifiState ? 'success' : 'secondary'
+      );
+    } catch {
+      setSnapshot((prev) => ({
+        ...prev,
+        nearbyWifiDevices: 'denied',
+        accessWifiState: 'denied',
+      }));
+      onEvent?.('Native Android Wi-Fi permission request failed', 'error');
+    }
+  }, [onEvent]);
+
   const requestAll = useCallback(async () => {
     setRequesting(true);
     try {
-      if (snapshot.location !== 'granted' && snapshot.location !== 'unsupported') {
+      const current = snapshotRef.current;
+      if (current.location === 'prompt') {
         await requestLocation();
       }
-      if (
-        snapshot.notifications !== 'granted' &&
-        snapshot.notifications !== 'unsupported'
-      ) {
+      if (current.notifications === 'prompt') {
         await requestNotifications();
       }
-      if (snapshot.storage !== 'granted' && snapshot.storage !== 'unsupported') {
+      if (current.storage === 'prompt') {
         await requestStorage();
+      }
+      if (
+        getAndroidBridge()?.requestWifiPermissions &&
+        (current.nearbyWifiDevices === 'prompt' || current.accessWifiState === 'prompt')
+      ) {
+        await requestNativeWifi();
       }
     } finally {
       setRequesting(false);
     }
-  }, [
-    requestLocation,
-    requestNotifications,
-    requestStorage,
-    snapshot.location,
-    snapshot.notifications,
-    snapshot.storage,
-  ]);
+  }, [requestLocation, requestNotifications, requestStorage, requestNativeWifi]);
 
   return {
     permissions: snapshot,
+    ready,
     requesting,
     refresh,
     requestLocation,
     requestNotifications,
     requestStorage,
+    requestNativeWifi,
     requestAll,
   };
 }
