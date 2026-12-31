@@ -1,22 +1,31 @@
-import { Sparkles } from 'lucide-react';
+import { Sparkles, Trash2 } from 'lucide-react';
 import { FormEvent, useState } from 'react';
+import { SavedAuditProfile } from '../services/firestoreSync';
 import { WordlistState } from '../types/hacknet';
 
 interface AIEngineViewProps {
   wordlist: WordlistState;
+  savedProfiles: SavedAuditProfile[];
+  signedIn: boolean;
   checking: boolean;
   onRequestWordlist: (config: {
     company: string;
     industry: WordlistState['industry'];
     count: number;
   }) => void;
+  onDeleteProfile: (id: string) => void;
+  onSelectProfile: (profile: SavedAuditProfile) => void;
   onQueueInMonitor: () => void;
 }
 
 export function AIEngineView({
   wordlist,
+  savedProfiles,
+  signedIn,
   checking,
   onRequestWordlist,
+  onDeleteProfile,
+  onSelectProfile,
   onQueueInMonitor,
 }: AIEngineViewProps) {
   const [company, setCompany] = useState(wordlist.company);
@@ -64,6 +73,7 @@ export function AIEngineView({
             <input
               id="company-input"
               type="text"
+              maxLength={120}
               placeholder="Enter target entity name"
               value={company}
               onChange={(e) => setCompany(e.target.value)}
@@ -120,10 +130,71 @@ export function AIEngineView({
             className="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm bg-dark-primary text-dark-on-primary rounded font-label text-label-lg hover:bg-dark-primary-container hover:text-dark-on-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary transition-colors duration-100 ease-out cursor-pointer disabled:opacity-75"
           >
             <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>{checking ? 'Checking Server...' : 'Save Profile & Check Server'}</span>
+            <span>
+              {checking
+                ? 'Checking Server...'
+                : signedIn
+                ? 'Save Profile to Cloud'
+                : 'Save Profile & Check Server'}
+            </span>
           </button>
         </form>
       </section>
+
+      {/* Saved Cloud Profiles (only real user-saved records) */}
+      <article className="bg-dark-surface-container-lowest border border-dark-outline-variant rounded-[10px] p-gutter-md flex flex-col gap-gutter-sm">
+        <header className="flex items-center justify-between gap-gutter-sm">
+          <h2 className="font-title text-title-md text-dark-on-surface">
+            Saved Profiles
+          </h2>
+          <span className="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">
+            {signedIn ? `${savedProfiles.length} synced` : 'Local'}
+          </span>
+        </header>
+
+        {savedProfiles.length > 0 ? (
+          <div className="flex flex-col gap-gutter-xs">
+            {savedProfiles.map((profile) => (
+              <div
+                key={profile.id}
+                className="bg-dark-surface-container-low border border-dark-outline-variant rounded px-gutter-sm py-gutter-xs flex items-center justify-between gap-gutter-sm"
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCompany(profile.company);
+                    setIndustry(profile.industry);
+                    setCount(profile.count);
+                    onSelectProfile(profile);
+                  }}
+                  className="flex flex-col text-left min-w-0 flex-1 cursor-pointer"
+                >
+                  <span className="font-mono text-mono-sm text-dark-on-surface truncate">
+                    {profile.company}
+                  </span>
+                  <span className="font-body text-body-sm text-dark-on-surface-variant tabular-nums">
+                    {profile.industry} · {profile.count} words
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Delete ${profile.company}`}
+                  onClick={() => onDeleteProfile(profile.id)}
+                  className="inline-flex items-center justify-center w-7 h-7 rounded border border-dark-outline-variant text-dark-on-surface-variant hover:border-dark-error hover:text-dark-error cursor-pointer shrink-0"
+                >
+                  <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="font-body text-body-sm text-dark-on-surface-variant bg-dark-surface-container-low border border-dark-outline-variant rounded p-gutter-sm">
+            {signedIn
+              ? 'No saved profiles in Firestore yet.'
+              : 'Sign in with Google in Settings to sync saved profiles across devices.'}
+          </p>
+        )}
+      </article>
 
       {/* Wordlist Preview (honest empty state) */}
       <article className="bg-dark-surface-container-lowest border border-dark-outline-variant rounded-[10px] p-gutter-md flex flex-col gap-gutter-sm">
@@ -138,26 +209,16 @@ export function AIEngineView({
           </div>
           <span
             role="status"
-            className={`inline-flex items-center px-gutter-sm py-gutter-xs bg-dark-surface-container-lowest border rounded-sm shrink-0 font-label text-label-sm ${
-              wordlist.samples.length > 0
-                ? 'border-success text-success'
-                : 'border-dark-outline-variant text-dark-on-surface-variant'
-            }`}
+            className="inline-flex items-center px-gutter-sm py-gutter-xs bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-on-surface-variant rounded-sm shrink-0 font-label text-label-sm"
           >
-            {wordlist.samples.length > 0 ? 'Ready' : 'Empty'}
+            Empty
           </span>
         </header>
 
         <div className="bg-dark-surface-container-low border border-dark-outline-variant rounded p-gutter-sm font-mono text-mono-sm text-dark-on-surface-variant flex flex-col gap-gutter-xs tabular-nums">
-          {wordlist.samples.length > 0 ? (
-            wordlist.samples.map((sample) => (
-              <span key={sample} className="text-dark-on-surface">
-                {sample}
-              </span>
-            ))
-          ) : (
-            <span>No sample candidates shown. Connect an authorized backend server to populate live data.</span>
-          )}
+          <span>
+            No sample candidates shown. Connect an authorized backend server to populate live data.
+          </span>
         </div>
       </article>
 

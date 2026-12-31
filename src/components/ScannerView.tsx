@@ -1,5 +1,6 @@
-import { ChevronRight, RefreshCw, WifiOff } from 'lucide-react';
+import { ChevronRight, MapPin, RefreshCw, WifiOff } from 'lucide-react';
 import { useState } from 'react';
+import { PermState } from '../hooks/usePermissions';
 import { AccessPoint, HealthCheckResult } from '../types/hacknet';
 
 type FilterMode = 'all' | 'WPA2' | 'WPA3' | 'high';
@@ -10,6 +11,9 @@ interface ScannerViewProps {
   scanStatus: string;
   scanning: boolean;
   health: HealthCheckResult;
+  locationPermission: PermState;
+  requestingPermissions: boolean;
+  onRequestPermissions: () => void;
   onRescan: () => void;
   onSelectForMonitor: (ap: AccessPoint) => void;
   onInspectFrames: (ap: AccessPoint) => void;
@@ -21,6 +25,9 @@ export function ScannerView({
   scanStatus,
   scanning,
   health,
+  locationPermission,
+  requestingPermissions,
+  onRequestPermissions,
   onRescan,
   onSelectForMonitor,
   onInspectFrames,
@@ -206,6 +213,21 @@ export function ScannerView({
             <p className="font-body text-body-sm text-dark-on-surface-variant leading-relaxed">
               Dummy and sample networks have been removed. Real-time Wi-Fi scan results require native Android location permission with Wi-Fi enabled, or a reachable read-only scan server.
             </p>
+            {locationPermission === 'prompt' && (
+              <button
+                type="button"
+                disabled={requestingPermissions}
+                onClick={onRequestPermissions}
+                className="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm bg-dark-surface-container-low border border-dark-primary text-dark-primary rounded font-label text-label-sm hover:bg-dark-surface-container transition-colors duration-100 cursor-pointer disabled:opacity-60"
+              >
+                <MapPin className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>
+                  {requestingPermissions
+                    ? 'Requesting Permissions...'
+                    : 'Grant Available Permissions'}
+                </span>
+              </button>
+            )}
             <div className="w-full pt-gutter-xs border-t border-dark-outline-variant flex items-center justify-between gap-gutter-sm font-mono text-mono-sm">
               <span className="text-dark-on-surface-variant">Server health</span>
               <span
@@ -218,6 +240,20 @@ export function ScannerView({
                 }`}
               >
                 {health.status}
+              </span>
+            </div>
+            <div className="w-full flex items-center justify-between gap-gutter-sm font-mono text-mono-sm">
+              <span className="text-dark-on-surface-variant">Location permission</span>
+              <span
+                className={`uppercase ${
+                  locationPermission === 'granted'
+                    ? 'text-success'
+                    : locationPermission === 'denied'
+                    ? 'text-dark-error'
+                    : 'text-dark-secondary'
+                }`}
+              >
+                {locationPermission}
               </span>
             </div>
           </div>

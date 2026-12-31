@@ -1,12 +1,26 @@
-import { Activity, X } from 'lucide-react';
+import { Activity, LogIn, LogOut, X } from 'lucide-react';
+import { User } from 'firebase/auth';
 import { FormEvent, useEffect, useState } from 'react';
+import { PermissionsSnapshot } from '../hooks/usePermissions';
 import { HealthCheckResult, RigSettings } from '../types/hacknet';
+import { PermissionsPanel } from './PermissionsPanel';
 import { PWAInstallButton } from './PWAInstallButton';
 
 interface SettingsSheetProps {
   open: boolean;
   settings: RigSettings;
   health: HealthCheckResult;
+  user: User | null;
+  authReady: boolean;
+  syncStatus: string;
+  permissions: PermissionsSnapshot;
+  requestingPermissions: boolean;
+  onRequestLocation: () => void;
+  onRequestNotifications: () => void;
+  onRequestStorage: () => void;
+  onRequestAllPermissions: () => void;
+  onSignIn: () => void;
+  onSignOut: () => void;
   onCheckHealth: () => void;
   onClose: () => void;
   onSave: (next: RigSettings) => void;
@@ -16,6 +30,17 @@ export function SettingsSheet({
   open,
   settings,
   health,
+  user,
+  authReady,
+  syncStatus,
+  permissions,
+  requestingPermissions,
+  onRequestLocation,
+  onRequestNotifications,
+  onRequestStorage,
+  onRequestAllPermissions,
+  onSignIn,
+  onSignOut,
   onCheckHealth,
   onClose,
   onSave,
@@ -86,6 +111,58 @@ export function SettingsSheet({
           </button>
         </div>
 
+        {/* Firebase Cloud Sync */}
+        <section className="bg-dark-surface-container-low border border-dark-outline-variant rounded p-gutter-sm flex flex-col gap-gutter-xs">
+          <div className="flex items-center justify-between gap-gutter-sm">
+            <span className="font-label text-label-sm text-dark-on-surface">
+              Firebase Cloud Sync
+            </span>
+            <span
+              className={`font-mono text-mono-sm ${
+                user ? 'text-success' : 'text-dark-on-surface-variant'
+              }`}
+            >
+              {!authReady ? 'Loading...' : user ? 'Signed in' : 'Local only'}
+            </span>
+          </div>
+
+          {user ? (
+            <div className="flex items-center justify-between gap-gutter-sm pt-0.5">
+              <div className="flex flex-col min-w-0">
+                <span className="font-mono text-mono-sm text-dark-on-surface truncate">
+                  {user.displayName || user.email || 'Operator'}
+                </span>
+                <span className="font-body text-body-sm text-dark-on-surface-variant truncate">
+                  {syncStatus}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={onSignOut}
+                className="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface font-label text-label-sm hover:border-dark-error hover:text-dark-error cursor-pointer shrink-0"
+              >
+                <LogOut className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Sign out</span>
+              </button>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-gutter-xs pt-0.5">
+              <p className="font-body text-body-sm text-dark-on-surface-variant">
+                Sign in with Google to sync rig settings, saved profiles, and runtime events across devices.
+              </p>
+              <button
+                type="button"
+                onClick={onSignIn}
+                disabled={!authReady}
+                className="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-1.5 rounded border border-dark-primary bg-dark-surface-container-lowest text-dark-primary font-label text-label-sm hover:bg-dark-surface-container cursor-pointer disabled:opacity-60"
+              >
+                <LogIn className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Sign in with Google</span>
+              </button>
+            </div>
+          )}
+        </section>
+
         {/* Read-only server health check */}
         <section className="bg-dark-surface-container-low border border-dark-outline-variant rounded p-gutter-sm flex flex-col gap-gutter-xs">
           <div className="flex items-center justify-between gap-gutter-sm">
@@ -115,6 +192,15 @@ export function SettingsSheet({
           </div>
         </section>
 
+        <PermissionsPanel
+          permissions={permissions}
+          requesting={requestingPermissions}
+          onRequestLocation={onRequestLocation}
+          onRequestNotifications={onRequestNotifications}
+          onRequestStorage={onRequestStorage}
+          onRequestAll={onRequestAllPermissions}
+        />
+
         <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-sm">
           <div className="flex flex-col gap-gutter-xs">
             <label htmlFor="setting-iface" className="font-label text-label-sm text-dark-on-surface-variant">
@@ -123,6 +209,7 @@ export function SettingsSheet({
             <input
               id="setting-iface"
               type="text"
+              maxLength={32}
               value={iface}
               onChange={(e) => setIface(e.target.value)}
               className="w-full px-gutter-sm py-gutter-xs bg-dark-surface-container-low border border-dark-outline-variant rounded font-mono text-mono-sm text-dark-on-surface focus:border-dark-primary focus:outline-none"
@@ -136,6 +223,7 @@ export function SettingsSheet({
             <input
               id="setting-api"
               type="url"
+              maxLength={200}
               value={apiBase}
               onChange={(e) => setApiBase(e.target.value)}
               className="w-full px-gutter-sm py-gutter-xs bg-dark-surface-container-low border border-dark-outline-variant rounded font-mono text-mono-sm text-dark-on-surface focus:border-dark-primary focus:outline-none"

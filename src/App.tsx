@@ -1,3 +1,4 @@
+import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AIEngineView } from './components/AIEngineView';
 import { BottomNav } from './components/BottomNav';
@@ -15,6 +16,18 @@ import {
   INITIAL_CRACK_JOB_STATE,
   INITIAL_HEALTH_STATE,
 } from './data/defaults';
+import { auth, googleProvider } from './firebase';
+import { usePermissions } from './hooks/usePermissions';
+import {
+  deleteAuditProfile,
+  loadAuditProfiles,
+  loadRigSettings,
+  loadRuntimeEvents,
+  recordRuntimeEvent,
+  SavedAuditProfile,
+  saveAuditProfile,
+  saveRigSettings,
+} from './services/firestoreSync';
 import {
   AccessPoint,
   CaptureMode,
@@ -90,6 +103,11 @@ export default function App() {
     duration: parseInt(safeGet('hacknet_duration', String(DEFAULT_RIG_SETTINGS.duration)), 10) || 60,
   }));
 
+  const [user, setUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [syncStatus, setSyncStatus] = useState('Not synced yet');
+  const [savedProfiles, setSavedProfiles] = useState<SavedAuditProfile[]>([]);
+
   const [health, setHealth] = useState<HealthCheckResult>(INITIAL_HEALTH_STATE);
   const [accessPoints, setAccessPoints] = useState<AccessPoint[]>([]);
   const [selectedBssid, setSelectedBssid] = useState<string | null>(null);
@@ -105,6 +123,8 @@ export default function App() {
   const [job, setJob] = useState<CrackJobState>(INITIAL_CRACK_JOB_STATE);
 
   const abortRef = useRef<AbortController | null>(null);
+  const userRef = useRef<User | null>(null);
+  userRef.current = user;
 
   const selectedAp = selectedBssid
     ? accessPoints.find((ap) => ap.bssid === selectedBssid) ?? null
@@ -113,7 +133,7 @@ export default function App() {
     ? accessPoints.find((ap) => ap.bssid === inspectBssid) ?? selectedAp
     : selectedAp;
 
-  const appendLog = useCallback((message: string, tone: LogTone = 'muted') => {
+  const appendLog = useCallback((message: string, tone: LogTone = 'muted', persist = false) => {
     const next: LogEntry = {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       timestamp: formatTimestamp(),
@@ -121,6 +141,64 @@ export default function App() {
       tone,
     };
     setLogs((prev) => [...prev.slice(-4), next]);
+    if (persist && userRef.current?.uid && userRef.current.emailVerified) {
+      recordRuntimeEvent(userRef.current.uid, next).catch((err) => {
+        console.warn('Runtime event sync failed:', err);
+      });
+    }
+  }, []);
+
+  const handlePermissionEvent = useCallback(
+    (message: string, tone: LogTone) => appendLog(message, tone, true),
+    [appendLog]
+  );
+
+  const {
+    permissions,
+    requesting: requestingPermissions,
+    requestLocation,
+    requestNotifications,
+    requestStorage,
+    requestAll: requestAllPermissions,
+  } = usePermissions(handlePermissionEvent);
+
+  // Auth Readiness Gate & one-time Firestore hydration on sign-in
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, async (nextUser) => {
+      setUser(nextUser);
+      setAuthReady(true);
+
+      if (!nextUser || !nextUser.emailVerified) {
+        setSavedProfiles([]);
+        setSyncStatus('Local only');
+        return;
+      }
+
+      setSyncStatus('Syncing with Firestore...');
+      try {
+        const [cloudSettings, cloudEvents, cloudProfiles] = await Promise.all([
+          loadRigSettings(nextUser.uid),
+          loadRuntimeEvents(nextUser.uid),
+          loadAuditProfiles(nextUser.uid),
+        ]);
+
+        if (cloudSettings) {
+          setSettings(cloudSettings);
+          safeSet('hacknet_iface', cloudSettings.iface);
+          safeSet('hacknet_api_base', cloudSettings.apiBase);
+          safeSet('hacknet_duration', String(cloudSettings.duration));
+        }
+        if (cloudEvents.length > 0) {
+          setLogs(cloudEvents.slice(-5));
+        }
+        setSavedProfiles(cloudProfiles);
+        setSyncStatus(`Synced (${formatTimestamp()})`);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Sync failed';
+        setSyncStatus(msg.includes('Quota exceeded') ? 'Daily quota exceeded' : 'Sync error');
+      }
+    });
+    return unsub;
   }, []);
 
   const checkServerHealth = useCallback(
@@ -151,7 +229,7 @@ export default function App() {
             detail: `HTTP ${res.status} OK from ${targetBase}/health`,
             httpStatus: res.status,
           });
-          if (!silent) appendLog(`Health check OK (HTTP ${res.status})`, 'success');
+          if (!silent) appendLog(`Health check OK (HTTP ${res.status})`, 'success', true);
           return true;
         }
         setHealth({
@@ -160,7 +238,7 @@ export default function App() {
           detail: `HTTP ${res.status} from ${targetBase}/health`,
           httpStatus: res.status,
         });
-        if (!silent) appendLog(`Health check failed (HTTP ${res.status})`, 'error');
+        if (!silent) appendLog(`Health check failed (HTTP ${res.status})`, 'error', true);
         return false;
       } catch (err) {
         window.clearTimeout(timeout);
@@ -174,7 +252,7 @@ export default function App() {
           checkedAt: now,
           detail: `${reason} at ${targetBase}`,
         });
-        if (!silent) appendLog(`Health check: ${reason}`, 'secondary');
+        if (!silent) appendLog(`Health check: ${reason}`, 'secondary', true);
         return false;
       }
     },
@@ -182,7 +260,7 @@ export default function App() {
   );
 
   useEffect(() => {
-    appendLog('Runtime initialized (live-only mode)', 'primary');
+    appendLog('Runtime initialized (live-only mode)', 'primary', false);
     void checkServerHealth(undefined, true);
     return () => {
       abortRef.current?.abort();
@@ -191,12 +269,44 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleSaveSettings = (next: RigSettings) => {
+  const handleSignIn = async () => {
+    try {
+      await signInWithPopup(auth, googleProvider);
+      appendLog('Signed in with Google', 'success', false);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Sign-in cancelled';
+      appendLog(`Auth: ${msg.slice(0, 80)}`, 'secondary', false);
+    }
+  };
+
+  const handleSignOut = async () => {
+    try {
+      await signOut(auth);
+      setSavedProfiles([]);
+      setSyncStatus('Signed out');
+      appendLog('Signed out of Firebase', 'muted', false);
+    } catch (err) {
+      console.warn('Sign-out error:', err);
+    }
+  };
+
+  const handleSaveSettings = async (next: RigSettings) => {
     setSettings(next);
     safeSet('hacknet_iface', next.iface);
     safeSet('hacknet_api_base', next.apiBase);
     safeSet('hacknet_duration', String(next.duration));
-    appendLog(`Settings saved (${next.iface})`, 'success');
+    appendLog(`Settings saved (${next.iface})`, 'success', true);
+
+    if (user?.uid && user.emailVerified) {
+      try {
+        await saveRigSettings(user.uid, next);
+        setSyncStatus(`Settings synced (${formatTimestamp()})`);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Save failed';
+        setSyncStatus(msg.includes('Quota exceeded') ? 'Daily quota exceeded' : 'Save error');
+      }
+    }
+
     void checkServerHealth(next.apiBase);
   };
 
@@ -210,7 +320,7 @@ export default function App() {
     setScanning(true);
     const targetBase = settings.apiBase.replace(/\/+$/, '');
     setScanStatus(`Checking ${targetBase}/api/status/scan`);
-    appendLog('Requested read-only scan status', 'primary');
+    appendLog('Requested read-only scan status', 'primary', false);
 
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 3000);
@@ -230,7 +340,7 @@ export default function App() {
         });
         setAccessPoints([]);
         setScanStatus(`HTTP ${res.status} · no live networks returned`);
-        appendLog(`Scan status HTTP ${res.status}`, 'error');
+        appendLog(`Scan status HTTP ${res.status}`, 'error', true);
         setScanning(false);
         return;
       }
@@ -251,7 +361,7 @@ export default function App() {
           ? `${parsed.length} live networks loaded`
           : 'Server online · 0 live networks reported'
       );
-      appendLog(`Scan status OK (${parsed.length} live APs)`, 'success');
+      appendLog(`Scan status OK (${parsed.length} live APs)`, 'success', true);
     } catch (err) {
       window.clearTimeout(timeout);
       const now = formatTimestamp();
@@ -267,7 +377,7 @@ export default function App() {
         detail: `${reason} at ${targetBase}`,
       });
       setScanStatus('No live scan data · server unreachable');
-      appendLog(`Scan check failed (${reason})`, 'secondary');
+      appendLog(`Scan check failed (${reason})`, 'secondary', true);
     } finally {
       setScanning(false);
     }
@@ -286,6 +396,20 @@ export default function App() {
       count: config.count,
       status: 'Checking server health (read-only mode)',
     }));
+
+    if (user?.uid && user.emailVerified && config.company.trim().length > 0) {
+      try {
+        const saved = await saveAuditProfile(user.uid, config);
+        if (saved) {
+          setSavedProfiles((prev) => [saved, ...prev].slice(0, 10));
+          setSyncStatus(`Profile saved (${formatTimestamp()})`);
+        }
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Save failed';
+        setSyncStatus(msg.includes('Quota exceeded') ? 'Daily quota exceeded' : 'Save error');
+      }
+    }
+
     const online = await checkServerHealth();
     setWordlist((prev) => ({
       ...prev,
@@ -293,8 +417,20 @@ export default function App() {
         ? 'Server reachable · no wordlist data loaded'
         : 'Server unreachable · no data fabricated',
     }));
-    appendLog(`Profile updated (${config.industry}, ${config.count})`, 'muted');
+    appendLog(`Profile updated (${config.industry}, ${config.count})`, 'muted', true);
     setCheckingServer(false);
+  };
+
+  const handleDeleteProfile = async (profileId: string) => {
+    if (!user?.uid || !user.emailVerified) return;
+    try {
+      await deleteAuditProfile(user.uid, profileId);
+      setSavedProfiles((prev) => prev.filter((p) => p.id !== profileId));
+      appendLog('Deleted saved profile', 'muted', false);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Delete failed';
+      setSyncStatus(msg.includes('Quota exceeded') ? 'Daily quota exceeded' : 'Delete error');
+    }
   };
 
   const handleSelectPhase = (phase: 1 | 2) => {
@@ -377,6 +513,9 @@ export default function App() {
             scanStatus={scanStatus}
             scanning={scanning}
             health={health}
+            locationPermission={permissions.location}
+            requestingPermissions={requestingPermissions}
+            onRequestPermissions={() => void requestAllPermissions()}
             onRescan={() => void handleRescan()}
             onSelectForMonitor={(ap) => {
               handleSelectTarget(ap);
@@ -405,8 +544,19 @@ export default function App() {
         {view === 'ai-engine' && (
           <AIEngineView
             wordlist={wordlist}
+            savedProfiles={savedProfiles}
+            signedIn={Boolean(user && user.emailVerified)}
             checking={checkingServer}
             onRequestWordlist={(cfg) => void handleRequestWordlist(cfg)}
+            onDeleteProfile={(id) => void handleDeleteProfile(id)}
+            onSelectProfile={(profile) =>
+              setWordlist((prev) => ({
+                ...prev,
+                company: profile.company,
+                industry: profile.industry,
+                count: profile.count,
+              }))
+            }
             onQueueInMonitor={() => setView('monitor')}
           />
         )}
@@ -426,9 +576,20 @@ export default function App() {
           open={settingsOpen}
           settings={settings}
           health={health}
+          user={user}
+          authReady={authReady}
+          syncStatus={syncStatus}
+          permissions={permissions}
+          requestingPermissions={requestingPermissions}
+          onRequestLocation={() => void requestLocation()}
+          onRequestNotifications={() => void requestNotifications()}
+          onRequestStorage={() => void requestStorage()}
+          onRequestAllPermissions={() => void requestAllPermissions()}
+          onSignIn={() => void handleSignIn()}
+          onSignOut={() => void handleSignOut()}
           onCheckHealth={() => void checkServerHealth()}
           onClose={() => setSettingsOpen(false)}
-          onSave={handleSaveSettings}
+          onSave={(next) => void handleSaveSettings(next)}
         />
       </div>
     </div>

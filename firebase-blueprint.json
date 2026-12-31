@@ -1,0 +1,142 @@
+{
+  "entities": {
+    "RigSettings": {
+      "title": "RigSettings",
+      "description": "Private per-user edge rig configuration synchronized across devices.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "iface": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Monitor wireless interface identifier (e.g. wlan0mon)."
+        },
+        "apiBase": {
+          "type": "string",
+          "format": "uri",
+          "minLength": 8,
+          "maxLength": 200,
+          "pattern": "^https?://.+",
+          "description": "Configured FastAPI health/scan endpoint URL."
+        },
+        "duration": {
+          "type": "integer",
+          "description": "Capture duration in seconds (5 to 300)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        }
+      },
+      "required": ["ownerId", "iface", "apiBase", "duration", "updatedAt"]
+    },
+    "AuditProfile": {
+      "title": "AuditProfile",
+      "description": "Saved user-defined target profile metadata from the AI Engine view.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "company": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Entity or SSID name entered by the user."
+        },
+        "industry": {
+          "type": "string",
+          "enum": ["Retail", "Tech", "Healthcare", "General"],
+          "description": "Target industry classification."
+        },
+        "count": {
+          "type": "integer",
+          "enum": [500, 1000, 2500],
+          "description": "Requested wordlist size configuration."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": ["ownerId", "company", "industry", "count", "createdAt", "updatedAt"]
+    },
+    "RuntimeEvent": {
+      "title": "RuntimeEvent",
+      "description": "Real runtime event recorded during a signed-in user session.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "displayTime": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 8,
+          "pattern": "^[0-9]{2}:[0-9]{2}:[0-9]{2}$",
+          "description": "HH:MM:SS display clock string."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Human-readable runtime event message."
+        },
+        "tone": {
+          "type": "string",
+          "enum": ["muted", "primary", "success", "secondary", "error"],
+          "description": "Semantic tone for display."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the event occurred."
+        }
+      },
+      "required": ["ownerId", "displayTime", "message", "tone", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/private/rigSettings": {
+      "schema": {
+        "$ref": "#/entities/RigSettings"
+      },
+      "description": "Private edge rig settings document strictly owned and accessible by userId."
+    },
+    "/users/{userId}/auditProfiles/{profileId}": {
+      "schema": {
+        "$ref": "#/entities/AuditProfile"
+      },
+      "description": "User-saved target profile configurations owned strictly by userId."
+    },
+    "/users/{userId}/runtimeEvents/{eventId}": {
+      "schema": {
+        "$ref": "#/entities/RuntimeEvent"
+      },
+      "description": "Append-only real runtime events owned strictly by userId."
+    }
+  }
+}
