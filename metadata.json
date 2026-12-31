@@ -1,0 +1,6 @@
+{
+  "name": "HACKNET",
+  "description": "Mobile-first Wi-Fi security auditing console for live EAPOL capture monitoring, nearby AP scanning, AI wordlist & mask synthesis, and passphrase recovery.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

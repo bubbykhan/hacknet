@@ -1,0 +1,620 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monitor — Live Audit | HACKNET</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="3c65b1fd9ce6f234===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#E05A2B',
+        'success': '#3FE07D',
+        'warning': '#BD6725',
+        'info': '#30A07C',
+        'light-primary': '#005428',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0E6E35',
+        'light-on-primary-container': '#B6F7CB',
+        'light-secondary': '#AB3504',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FE6F3F',
+        'light-on-secondary-container': '#621900',
+        'light-tertiary': '#743C1D',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#915332',
+        'light-on-tertiary-container': '#FFD8C6',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7FAF9',
+        'light-on-background': '#181C1C',
+        'light-surface': '#F7FAF9',
+        'light-surface-dim': '#D7DBDA',
+        'light-surface-bright': '#F7FAF9',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F4F3',
+        'light-surface-container': '#EBEEEE',
+        'light-surface-container-high': '#E6E9E8',
+        'light-surface-container-highest': '#E0E3E2',
+        'light-on-surface': '#181C1C',
+        'light-surface-variant': '#DAE5E4',
+        'light-on-surface-variant': '#3E4948',
+        'light-outline': '#6E7979',
+        'light-outline-variant': '#BEC9C8',
+        'light-inverse-surface': '#2D3131',
+        'light-inverse-on-surface': '#EEF1F0',
+        'light-inverse-primary': '#3FE07D',
+        'dark-primary': '#3FE07D',
+        'dark-on-primary': '#003919',
+        'dark-primary-container': '#0E6E35',
+        'dark-on-primary-container': '#B6F7CB',
+        'dark-secondary': '#FFB59D',
+        'dark-on-secondary': '#5D1800',
+        'dark-secondary-container': '#A83301',
+        'dark-on-secondary-container': '#FFC8B8',
+        'dark-tertiary': '#FFB692',
+        'dark-on-tertiary': '#532205',
+        'dark-tertiary-container': '#915332',
+        'dark-on-tertiary-container': '#FFD8C6',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101414',
+        'dark-on-background': '#E0E3E2',
+        'dark-surface': '#101414',
+        'dark-surface-dim': '#101414',
+        'dark-surface-bright': '#363A3A',
+        'dark-surface-container-lowest': '#0B0F0F',
+        'dark-surface-container-low': '#181C1C',
+        'dark-surface-container': '#1C2020',
+        'dark-surface-container-high': '#272B2B',
+        'dark-surface-container-highest': '#313635',
+        'dark-on-surface': '#E0E3E2',
+        'dark-surface-variant': '#3E4948',
+        'dark-on-surface-variant': '#BEC9C8',
+        'dark-outline': '#889392',
+        'dark-outline-variant': '#3E4948',
+        'dark-inverse-surface': '#E0E3E2',
+        'dark-inverse-on-surface': '#2D3131',
+        'dark-inverse-primary': '#016A6A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'xl': '14px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '20px',
+        'page-margin': '12px',
+      },
+      fontFamily: {
+        'display': ['"Metrophobic"', 'sans-serif'],
+        'headline': ['"Metrophobic"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Metrophobic&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen max-w-[390px] mx-auto bg-dark-surface relative flex flex-col">
+    <canvas id="matrix-bg" aria-hidden="true" class="fixed inset-0 max-w-[390px] mx-auto w-full h-full pointer-events-none opacity-25 z-0"></canvas>
+
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-20 bg-dark-surface border-b border-dark-outline-variant px-page-margin py-gutter-sm flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrB-BJQ06jDhad8EG-9ogH4LmdxlDoeUFF7F0F7jr2KUwF1Em-dQoUO8UoGlCloLD9WKYo0mrXWPRGIrGj2BGTnJq5S5RIf8y7FyZ3lzqqcC1ee7Y5lTUTXKUuwLkhh2LIkXh7dhToiy52V8oueQlfO76LyqmyiOR8E7ZwMkyTRYbD-VobywIBE1nZAwsZcIxGeLw3jiWgsyS8Nk_kJhtn5XJZwTf4zRaz1nkbboAJc_XAEf14A" alt="HACKNET logo" class="w-10 h-10 object-contain shrink-0" data-stitch-original-src="0c6918fa90b8f999===../../images/hacknet-logo.png">
+        <div class="flex flex-col">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface tracking-wide">HACKNET</span>
+          <div class="flex items-center gap-gutter-xs">
+            <!-- COMPONENT: badge-dot -->
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="FastAPI backend connected" class="inline-block w-2 h-2 bg-success rounded-full"></span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">wlan0mon · :8000</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMPONENT: button-icon -->
+      <button id="open-settings-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open rig settings" class="inline-flex items-center justify-center w-9 h-9 bg-dark-surface-container-lowest text-dark-on-surface border border-dark-outline-variant rounded hover:bg-dark-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+      </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="relative z-10 flex-1 px-page-margin pt-gutter-md pb-24 flex flex-col gap-gutter-sm">
+
+      <!-- Target Recon Card -->
+      <!-- COMPONENT: card-action -->
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-dark-surface-container-lowest border border-dark-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-md">
+        <header class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center gap-gutter-sm">
+              <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Vanguard-Staff</h1>
+              <!-- COMPONENT: badge-status -->
+              <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs bg-dark-surface-variant text-dark-on-surface-variant rounded-sm">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">WPA2</span>
+              </span>
+            </div>
+            <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">98:DA:C4:71:03:F0 · Ch 1 · -62 dBm</p>
+          </div>
+
+          <!-- COMPONENT: badge-success -->
+          <span id="handshake-badge" data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs bg-dark-surface-container-lowest border border-success text-success rounded-sm shrink-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">EAPOL 4/4</span>
+          </span>
+        </header>
+
+        <!-- Capture Mode & Progress Bar -->
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div class="inline-flex items-center gap-gutter-xs" role="group" aria-label="Capture mode">
+              <button type="button" id="mode-eapol-btn" class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-primary text-dark-on-primary font-label">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">4-Way EAPOL</span>
+              </button>
+              <button type="button" id="mode-pmkid-btn" class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface-variant font-label hover:text-dark-on-surface">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">PMKID</span>
+              </button>
+            </div>
+            <span id="pcap-file-label" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface tabular-nums">hs_98_DA_C4.pcap</span>
+          </div>
+          <div class="grid grid-cols-4 gap-gutter-xs">
+            <div class="h-1.5 rounded-sm bg-success"></div>
+            <div class="h-1.5 rounded-sm bg-success"></div>
+            <div class="h-1.5 rounded-sm bg-success"></div>
+            <div class="h-1.5 rounded-sm bg-success"></div>
+          </div>
+        </div>
+
+        <footer class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <!-- COMPONENT: button-primary -->
+            <button id="start-crack-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm bg-dark-primary text-dark-on-primary rounded font-label hover:bg-dark-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary active:opacity-90 transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Start Hybrid Crack</span>
+            </button>
+
+            <!-- COMPONENT: button-secondary -->
+            <button id="deauth-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm bg-dark-secondary text-dark-on-secondary rounded font-label hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-secondary active:opacity-80 transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">bolt</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Deauth</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <button id="stop-crack-btn" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface-variant rounded font-label hover:text-dark-error hover:border-dark-error transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">stop</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Stop Job</span>
+            </button>
+            <a href="../crack-result/CrackResult.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs bg-dark-surface-container-low border border-dark-outline-variant text-dark-primary rounded font-label hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">key</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">View Result</span>
+            </a>
+          </div>
+        </footer>
+      </article>
+
+      <!-- Live Speedometer & AI Confidence Grid -->
+      <section class="grid grid-cols-2 items-stretch gap-gutter-sm" aria-label="Cracking telemetry">
+        <!-- COMPONENT: card-outlined -->
+        <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="h-full bg-dark-surface-container-lowest border border-dark-outline-variant rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-xs">
+          <header class="flex items-center justify-between gap-gutter-xs">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant uppercase">Hashcat Speed</h2>
+            <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">speed</span>
+          </header>
+          <div class="flex flex-col gap-gutter-xs">
+            <p id="speed-value" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-dark-on-surface tabular-nums">22.4 MH/s</p>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">CUDA · -m 2500</span>
+          </div>
+        </article>
+
+        <!-- COMPONENT: card-outlined -->
+        <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="h-full bg-dark-surface-container-lowest border border-dark-outline-variant rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-xs">
+          <header class="flex items-center justify-between gap-gutter-xs">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant uppercase">AI Confidence</h2>
+            <span class="material-symbols-outlined text-title-md text-accent" aria-hidden="true">neurology</span>
+          </header>
+          <div class="flex flex-col gap-gutter-xs">
+            <p data-design-text-token="mono-lg" class="font-mono text-mono-lg text-dark-on-surface tabular-nums">79%</p>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Vanguard Retail</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- Hybrid Cracking Phase Pipeline -->
+      <section class="bg-dark-surface-container-lowest border border-dark-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-md" aria-label="Hybrid cracking phases">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Hybrid Pipeline</h2>
+          <span id="phase-status-pill" data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs bg-dark-surface-container text-dark-primary rounded-sm">Phase 1 Active</span>
+        </div>
+
+        <!-- Inline Phase Switcher -->
+        <div class="grid grid-cols-2 gap-gutter-xs bg-dark-surface-container-low p-gutter-xs rounded border border-dark-outline-variant" role="tablist" aria-label="Cracking phase details">
+          <button id="tab-phase1" type="button" role="tab" aria-selected="true" aria-controls="panel-phase1" class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container-lowest text-dark-primary border border-dark-outline-variant font-label transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">1. AI Wordlist</span>
+          </button>
+          <button id="tab-phase2" type="button" role="tab" aria-selected="false" aria-controls="panel-phase2" class="px-gutter-sm py-gutter-xs rounded-sm text-dark-on-surface-variant font-label hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">2. AI Brute Force</span>
+          </button>
+        </div>
+
+        <!-- Phase 1 Panel -->
+        <div id="panel-phase1" role="tabpanel" aria-labelledby="tab-phase1" class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Target profile</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface">Vanguard Retail · Retail</span>
+          </div>
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">GPT-2 wordlist</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface tabular-nums">500 candidates (.txt)</span>
+          </div>
+          <div class="w-full h-2 bg-dark-surface-container rounded-sm overflow-hidden">
+            <div class="h-full w-3/4 bg-dark-primary rounded-sm"></div>
+          </div>
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">375 / 500 tested</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary tabular-nums">75%</span>
+          </div>
+        </div>
+
+        <!-- Phase 2 Panel (Hidden on load) -->
+        <div id="panel-phase2" role="tabpanel" aria-labelledby="tab-phase2" hidden class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Predicted mask</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface">?l?u?d!@#$ (len 12)</span>
+          </div>
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Hashcat mode</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface tabular-nums">-a 3 · Custom charset</span>
+          </div>
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Keyspace reduction</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success tabular-nums">Queued after Phase 1</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Telemetry Log Stream -->
+      <section class="bg-dark-surface-container-low border border-dark-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-sm" aria-label="Backend event stream">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant uppercase">Telemetry Stream</h2>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">POST /api/start-crack</span>
+        </div>
+        <div id="log-stream" class="flex flex-col gap-gutter-xs font-mono text-mono-sm text-dark-on-surface tabular-nums">
+          <p data-design-text-token="mono-sm" class="text-dark-on-surface-variant">[05:31:08] Scapy: 4/4 EAPOL frames saved</p>
+          <p data-design-text-token="mono-sm" class="text-dark-on-surface-variant">[05:31:12] GPT-2: ai_Vanguard_Retail.txt ready</p>
+          <p data-design-text-token="mono-sm" class="text-dark-primary">[05:31:14] Hashcat: Dictionary -a 0 running</p>
+        </div>
+      </section>
+
+      <p data-design-text-token="label-sm" class="font-label text-label-sm text-dark-outline text-center pt-gutter-xs">Developed by Zubair Khan</p>
+
+    </main>
+
+    <!-- 3-Tab Bottom Navigation Bar -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-0 right-0 z-20 max-w-[390px] mx-auto bg-dark-surface-container-lowest border-t border-dark-outline-variant px-page-margin py-gutter-xs grid grid-cols-3 gap-gutter-xs">
+      <a href="Monitor.html" aria-current="page" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded text-dark-primary bg-dark-surface-container-low">
+        <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">monitoring</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Monitor</span>
+      </a>
+      <a href="../scanner/Scanner.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-container-low transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">radar</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Scanner</span>
+      </a>
+      <a href="../ai-engine/AIEngine.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-container-low transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">psychology</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">AI Engine</span>
+      </a>
+    </nav>
+
+    <!-- Rig Settings Sheet (Hidden on load) -->
+    <div id="settings-sheet" hidden class="fixed inset-0 z-30 max-w-[390px] mx-auto bg-dark-on-surface/40 flex items-end">
+      <div class="w-full bg-dark-surface-container-lowest border-t border-dark-outline-variant rounded-t-xl p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Edge Rig Settings</h2>
+          <button id="close-settings-btn" type="button" aria-label="Close rig settings" class="inline-flex items-center justify-center w-8 h-8 rounded border border-dark-outline-variant text-dark-on-surface hover:bg-dark-surface-container-low">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <form id="settings-form" class="flex flex-col gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="setting-iface" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Monitor interface</label>
+            <input id="setting-iface" type="text" value="wlan0mon" class="w-full px-gutter-sm py-gutter-xs bg-dark-surface-container-low border border-dark-outline-variant rounded font-mono text-mono-sm text-dark-on-surface focus:border-dark-primary focus:ring-0">
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="setting-api" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">FastAPI endpoint</label>
+            <input id="setting-api" type="url" value="http://localhost:8000" class="w-full px-gutter-sm py-gutter-xs bg-dark-surface-container-low border border-dark-outline-variant rounded font-mono text-mono-sm text-dark-on-surface focus:border-dark-primary focus:ring-0">
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="setting-duration" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Capture duration (s)</label>
+            <input id="setting-duration" type="number" min="5" max="300" value="60" class="w-full px-gutter-sm py-gutter-xs bg-dark-surface-container-low border border-dark-outline-variant rounded font-mono text-mono-sm text-dark-on-surface focus:border-dark-primary focus:ring-0">
+          </div>
+          <button id="save-settings-btn" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm bg-dark-primary text-dark-on-primary rounded font-label hover:bg-dark-primary-container transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Save Rig Settings</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      function safeGet(k, fallback) {
+        try { return localStorage.getItem(k) || fallback; } catch (e) { return fallback; }
+      }
+      function safeSet(k, v) {
+        try { localStorage.setItem(k, v); } catch (e) {}
+      }
+
+      const tab1 = document.getElementById('tab-phase1');
+      const tab2 = document.getElementById('tab-phase2');
+      const panel1 = document.getElementById('panel-phase1');
+      const panel2 = document.getElementById('panel-phase2');
+      const phasePill = document.getElementById('phase-status-pill');
+
+      function selectPhase(phase) {
+        const isOne = phase === 1;
+        tab1.setAttribute('aria-selected', String(isOne));
+        tab2.setAttribute('aria-selected', String(!isOne));
+        panel1.hidden = !isOne;
+        panel2.hidden = isOne;
+
+        if (isOne) {
+          tab1.className = 'px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container-lowest text-dark-primary border border-dark-outline-variant font-label transition-colors duration-state-change ease-state-change';
+          tab2.className = 'px-gutter-sm py-gutter-xs rounded-sm text-dark-on-surface-variant font-label hover:text-dark-on-surface transition-colors duration-state-change ease-state-change';
+          phasePill.textContent = 'Phase 1 Active';
+        } else {
+          tab2.className = 'px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container-lowest text-dark-primary border border-dark-outline-variant font-label transition-colors duration-state-change ease-state-change';
+          tab1.className = 'px-gutter-sm py-gutter-xs rounded-sm text-dark-on-surface-variant font-label hover:text-dark-on-surface transition-colors duration-state-change ease-state-change';
+          phasePill.textContent = 'Phase 2 Queued';
+        }
+      }
+
+      tab1.addEventListener('click', () => selectPhase(1));
+      tab2.addEventListener('click', () => selectPhase(2));
+
+      const modeEapolBtn = document.getElementById('mode-eapol-btn');
+      const modePmkidBtn = document.getElementById('mode-pmkid-btn');
+      const handshakeBadge = document.getElementById('handshake-badge');
+      let captureMode = 'eapol';
+
+      function setCaptureMode(mode) {
+        captureMode = mode;
+        const isEapol = mode === 'eapol';
+        modeEapolBtn.className = isEapol
+          ? 'px-gutter-sm py-gutter-xs rounded-sm bg-dark-primary text-dark-on-primary font-label'
+          : 'px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface-variant font-label hover:text-dark-on-surface';
+        modePmkidBtn.className = !isEapol
+          ? 'px-gutter-sm py-gutter-xs rounded-sm bg-dark-primary text-dark-on-primary font-label'
+          : 'px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface-variant font-label hover:text-dark-on-surface';
+        if (handshakeBadge) {
+          handshakeBadge.querySelector('span').textContent = isEapol ? 'EAPOL 4/4' : 'PMKID Ready';
+        }
+      }
+
+      modeEapolBtn.addEventListener('click', () => setCaptureMode('eapol'));
+      modePmkidBtn.addEventListener('click', () => setCaptureMode('pmkid'));
+
+      const logStream = document.getElementById('log-stream');
+      function appendLog(msg, toneClass) {
+        const p = document.createElement('p');
+        p.setAttribute('data-design-text-token', 'mono-sm');
+        p.className = toneClass || 'text-dark-on-surface-variant';
+        const now = new Date();
+        const ts = now.toTimeString().slice(0, 8);
+        p.textContent = '[' + ts + '] ' + msg;
+        logStream.appendChild(p);
+        if (logStream.children.length > 4) {
+          logStream.removeChild(logStream.firstElementChild);
+        }
+      }
+
+      let activeController = null;
+
+      async function triggerCrack(payload, actionLabel) {
+        const apiBase = safeGet('hacknet_api_base', 'http://localhost:8000');
+        if (activeController) activeController.abort();
+        activeController = new AbortController();
+        appendLog(actionLabel + ' (' + captureMode.toUpperCase() + ') -> POST /api/start-crack', 'text-dark-primary');
+        try {
+          const res = await fetch(apiBase + '/api/start-crack', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+            signal: activeController.signal
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (data.password && data.password !== 'No Password Found') {
+            appendLog('Key recovered (' + (data.method || 'Hybrid') + '): ' + data.password, 'text-success');
+          } else if (data.task_id) {
+            appendLog('Task ' + data.task_id.slice(0, 8) + ' queued', 'text-dark-primary');
+            const statusRes = await fetch(apiBase + '/api/status/' + encodeURIComponent(data.task_id), { signal: activeController.signal });
+            if (statusRes.ok) {
+              const st = await statusRes.json();
+              appendLog('Status: ' + (st.status || 'processing'), 'text-dark-on-surface-variant');
+            }
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            appendLog('Job aborted by operator', 'text-dark-error');
+          } else {
+            appendLog('Offline preview: start server.py at ' + apiBase, 'text-dark-secondary');
+          }
+        }
+      }
+
+      document.getElementById('deauth-btn').addEventListener('click', () => {
+        triggerCrack({
+          bssid: '98:DA:C4:71:03:F0',
+          channel: 1,
+          company_name: 'Vanguard-Staff',
+          industry: 'Retail',
+          duration: 15
+        }, 'Deauth 5x Dot11Deauth');
+      });
+
+      document.getElementById('start-crack-btn').addEventListener('click', () => {
+        const dur = parseInt(safeGet('hacknet_duration', '60'), 10) || 60;
+        triggerCrack({
+          bssid: '98:DA:C4:71:03:F0',
+          channel: 1,
+          company_name: 'Vanguard-Staff',
+          industry: 'Retail',
+          duration: dur
+        }, 'Hybrid Crack (-m 2500)');
+      });
+
+      document.getElementById('stop-crack-btn').addEventListener('click', () => {
+        if (activeController) {
+          activeController.abort();
+          activeController = null;
+        } else {
+          appendLog('Hashcat: Idle (no active job)', 'text-dark-on-surface-variant');
+        }
+      });
+
+      const settingsSheet = document.getElementById('settings-sheet');
+      const ifaceInput = document.getElementById('setting-iface');
+      const apiInput = document.getElementById('setting-api');
+      const durInput = document.getElementById('setting-duration');
+
+      ifaceInput.value = safeGet('hacknet_iface', 'wlan0mon');
+      apiInput.value = safeGet('hacknet_api_base', 'http://localhost:8000');
+      durInput.value = safeGet('hacknet_duration', '60');
+
+      document.getElementById('open-settings-btn').addEventListener('click', () => {
+        settingsSheet.hidden = false;
+      });
+      document.getElementById('close-settings-btn').addEventListener('click', () => {
+        settingsSheet.hidden = true;
+      });
+      settingsSheet.addEventListener('click', (e) => {
+        if (e.target === settingsSheet) settingsSheet.hidden = true;
+      });
+      document.getElementById('settings-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        safeSet('hacknet_iface', ifaceInput.value.trim() || 'wlan0mon');
+        safeSet('hacknet_api_base', apiInput.value.trim() || 'http://localhost:8000');
+        safeSet('hacknet_duration', durInput.value.trim() || '60');
+        appendLog('Rig settings saved (' + ifaceInput.value.trim() + ')', 'text-success');
+        settingsSheet.hidden = true;
+      });
+    })();
+  </script>
+  <script>
+    (function () {
+      const canvas = document.getElementById('matrix-bg');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const glyphs = '01ABCDEF89RF';
+      const fontSize = 12;
+      let columns = 0;
+      let drops = [];
+
+      function resize() {
+        canvas.width = canvas.offsetWidth || 390;
+        canvas.height = canvas.offsetHeight || 884;
+        columns = Math.floor(canvas.width / fontSize);
+        drops = Array.from({ length: columns }, () => Math.floor(Math.random() * -20));
+      }
+
+      function drawFrame() {
+        ctx.fillStyle = 'rgba(16, 20, 20, 0.14)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.font = fontSize + 'px "Geist Mono", monospace';
+        for (let i = 0; i < drops.length; i++) {
+          const ch = glyphs[Math.floor(Math.random() * glyphs.length)];
+          ctx.fillStyle = i % 5 === 0 ? '#3FE07D' : '#1D8A4B';
+          ctx.fillText(ch, i * fontSize, drops[i] * fontSize);
+          if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+            drops[i] = 0;
+          }
+          drops[i]++;
+        }
+      }
+
+      resize();
+      window.addEventListener('resize', resize);
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        for (let f = 0; f < 18; f++) drawFrame();
+        return;
+      }
+      let last = 0;
+      function loop(ts) {
+        if (ts - last >= 55) {
+          last = ts;
+          drawFrame();
+        }
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    })();
+  </script>
+
+
+</body></html>
